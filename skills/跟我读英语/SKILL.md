@@ -1,47 +1,46 @@
 ---
 name: follow-me-english
-description: "启动与维护「跟我读英语」本地朗读工具。当用户说“启动跟我读英语”，或投喂图片、PDF、Word 后要求生成英语点读页、朗读页、单词音标与句子翻译时使用。负责定位项目、准备运行环境、启动本地 Web 服务，并把阅读材料整理成朗读页 JSON 写入 data/reading_pages/。"
+description: "启动与维护「跟我读英语」本地朗读工具。当用户说“启动跟我读英语”，或投喂图片、PDF、Word 后要求生成英语点读页、朗读页、单词音标与句子翻译时使用。项目代码随本 Skill 一起分发，无需联网克隆；负责准备虚拟环境、启动本地 Web 服务，并把阅读材料整理成朗读页 JSON 写入 data/reading_pages/。"
 ---
 
 # 跟我读英语
 
 面向家庭局域网的英语点读工具：把图片/PDF/Word 中的英语内容整理成可点读的朗读页，孩子点击喇叭用浏览器 TTS 发音。
 
-代码仓库：`https://github.com/wumajiehechuan-lab/follow-me-english`。本 Skill 只负责调度，项目目录里必须有仓库本体，缺少时先按下面第 1 步处理。
+项目代码与本 Skill 打包在一起（含 `app.py`、`modules/`、`static/`、`scripts/`），**不需要访问 GitHub**，只有首次安装 Python 依赖时需要能连 PyPI（国内建议走清华镜像）。
 
 ## 1. 定位项目目录
 
 按优先级判断，命中即停：
 
-1. 环境变量 `FOLLOW_ME_ENGLISH_HOME` 指向的目录（需存在 `app.py`）。
-2. 当前工作区根目录（需存在 `app.py` 与 `modules/store.py`）。
-3. 以上都不满足时，**停下来问用户**：「项目要放在哪个目录？」提供两个选择：
-   - 用户给出已有路径 → 校验存在 `app.py` 后使用。
-   - 用户指定新路径 → 得到确认后再克隆：
+1. 从本 `SKILL.md` 所在目录开始，向上最多 3 层查找同时包含 `app.py` 与 `modules/store.py` 的目录。Skill 装在项目内、或项目代码与本文件同级时，都能直接命中。
+2. 环境变量 `FOLLOW_ME_ENGLISH_HOME` 指向的目录（需存在 `app.py`）。
+3. 当前工作区根目录（需存在 `app.py`）。
+4. 以上都不满足时，**停下来问用户**：「项目目录在哪？如果是解压的压缩包，请告诉我解压路径。」
 
-     ```bash
-     git clone https://github.com/wumajiehechuan-lab/follow-me-english.git <用户指定的路径>
-     ```
-
-未经用户确认，禁止克隆、复制或在用户目录、C 盘、临时目录自行新建副本。确定目录后，后续命令都在该目录下执行。
+不要联网克隆、不要复制、不要在用户目录或 C 盘临时目录自行新建副本。确定目录后，后续命令都在该目录下执行。
 
 ## 2. 准备运行环境（仅首次）
 
-判断依据：项目目录下不存在 `.venv`。需要 Python 3.10+，优先用 uv：
+判断依据：项目目录下没有 `.venv`。需要 Python 3.10+。
+
+有 uv 时（Windows）：
 
 ```powershell
 uv venv .venv
-uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt --index-url https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
-macOS / Linux：
+macOS / Linux 把 `.venv\Scripts\python.exe` 换成 `.venv/bin/python`。
 
-```bash
-uv venv .venv
-uv pip install --python .venv/bin/python -r requirements.txt
+没有 uv 时用标准库 venv：
+
+```powershell
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
-没有 uv 时用标准库 venv，再装依赖。
+依赖装不上时（完全离线），如实告诉用户需要先在有网络的机器上准备依赖，不要假装安装成功。
 
 ## 3. 启动服务
 
@@ -56,7 +55,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
 Invoke-RestMethod http://127.0.0.1:8000/api/health
 ```
 
-macOS / Linux（本机有代理时需绕开）：`curl --noproxy '*' http://127.0.0.1:8000/api/health`。返回 `{"status":"ok"}` 说明已在运行。
+macOS / Linux：`curl --noproxy '*' http://127.0.0.1:8000/api/health`（本机有代理时必须加 `--noproxy '*'`）。返回 `{"status":"ok"}` 说明已在运行。
 
 如果当前环境不允许常驻后台进程（子进程会被回收，或被安全策略拦截），**不要谎称已完成启动**：把命令原样交给用户，说明「请在一个终端里执行，然后告诉我」。服务就绪后再核对 `/api/health`。
 
@@ -70,7 +69,7 @@ macOS / Linux（本机有代理时需绕开）：`curl --noproxy '*' http://127.
 局域网访问：http://192.168.x.x:8000
 ```
 
-局域网地址取项目目录下 `.venv/bin/python -c "from utils.network import get_local_ips; print(' '.join(get_local_ips()))"`（Windows 换成 `.venv\Scripts\python.exe`）的输出。
+局域网地址取项目目录下 `.venv\Scripts\python.exe -c "from utils.network import get_local_ips; print(' '.join(get_local_ips()))"`（macOS / Linux 换成 `.venv/bin/python`）的输出。平板与电脑连同一 Wi-Fi 即可打开。
 
 ## 4. 生成朗读页
 
@@ -114,7 +113,8 @@ macOS / Linux（本机有代理时需绕开）：`curl --noproxy '*' http://127.
 
 ## 注意事项
 
-- 服务没启动也可以写入数据文件，页面会在服务启动后出现。
+- 服务没启动也能写入数据文件，页面会在服务启动后出现。
+- 朗读页、文件夹、排序都在 `data/` 下；升级或重装 Skill 前先备份 `data/`，不要把 `data/` 放进临时目录。
 - 不要删除 `data/` 下的历史朗读页与 `folders.json`。
 - 需要改前端或接口时看 `app.py`、`modules/store.py`、`static/app.js`。
-- 服务只监听局域网，数据全部保存在 `data/`，不联网、不上传。
+- 服务只监听局域网，数据全部保存在本地，不联网、不上传。
