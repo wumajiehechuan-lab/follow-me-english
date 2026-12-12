@@ -175,5 +175,9 @@ curl.exe -X POST http://127.0.0.1:8000/api/pages -H "Content-Type: application/j
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 wumajiehechuan-lab
+[MIT（附非商业限制）](LICENSE) © 2026 wumajiehechuan-lab
+
+个人学习、家庭使用、教学与研究等非商业用途可以自由使用、修改和分享；商业使用需取得书面授权。
+
+由于附加了禁止商业使用的条款，本项目不属于 OSI 认可的开源项目。
 

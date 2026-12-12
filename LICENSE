@@ -1,4 +1,4 @@
-MIT License
+MIT License (with Noncommercial Restriction)
 
 Copyright (c) 2026 wumajiehechuan-lab
 
@@ -19,3 +19,29 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Noncommercial Restriction
+
+The following restriction prevails over any conflicting term stated above.
+
+The rights granted above are limited to noncommercial use. You may not use this
+software, in whole or in part, for any commercial purpose, including but not
+limited to: selling, licensing, renting, or providing paid services based on
+this software; incorporating it into a product or service offered for profit;
+or deploying it inside an organization for the primary purpose of generating
+revenue.
+
+上述授权仅限非商业用途。不得将本软件（含其副本与修改版本）用于任何商业
+目的，包括但不限于：销售、出租、以本软件为基础提供收费服务、将其集成进
+以营利为目的的产品或服务，或以营利为目的在组织内部署使用。
+
+个人学习、家庭使用、教学与研究等非商业用途可以自由使用、修改和分享；
+如需商业使用，请与版权持有人联系并取得书面授权。
+
+---
+
+非商业限制说明：本许可证基于 MIT，但附加了禁止商业使用的条款，因此不属于
+OSI 认可的开源许可证。若需完全开源（允许商用），可在获得版权持有人同意后
+移除本限制章节。
