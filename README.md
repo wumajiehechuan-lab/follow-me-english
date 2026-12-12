@@ -57,6 +57,8 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 
 项目内的 Skill 在 `skills/跟我读英语/SKILL.md`。在支持 Skill 的 Agent 里说「启动跟我读英语」，或直接投喂图片/PDF/Word 并说明要生成朗读页，Agent 会按流程检查服务、整理内容并写入数据目录。
 
+项目目录不写死：Agent 按「环境变量 `FOLLOW_ME_ENGLISH_HOME` → 当前工作区 → 常见目录」的顺序定位，都没有时会先问你放在哪，不会自行在用户目录里新建副本。
+
 ### 用脚本写入
 
 先把内容整理成 JSON：
