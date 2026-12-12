@@ -1,5 +1,9 @@
 # 跟我读英语
 
+[![GitHub stars](https://img.shields.io/github/stars/wumajiehechuan-lab/follow-me-english?style=flat-square)](https://github.com/wumajiehechuan-lab/follow-me-english/stargazers)
+[![license](https://img.shields.io/badge/license-MIT%20%2B%20Noncommercial-orange?style=flat-square)](LICENSE)
+![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue?style=flat-square)
+
 给孩子用的英语点读工具：把课本、讲义里的单词、短语和句子整理成可以点读的页面，点一下喇叭就用浏览器自带的语音朗读，不用再一个个查发音。
 
 电脑上跑一个本地服务，平板连同一个 Wi-Fi 就能打开，页面数据全部存在本地，不联网、不上传。
