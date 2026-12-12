@@ -175,6 +175,15 @@ curl.exe -X POST http://127.0.0.1:8000/api/pages -H "Content-Type: application/j
 **数据会被上传吗？**
 不会。服务只监听局域网，数据全部在 `data/` 目录里，可以拷到别的电脑继续用。
 
+**Agent 每次都问「项目放在哪个目录」？**
+设一次环境变量把项目位置固定下来：
+
+```powershell
+[Environment]::SetEnvironmentVariable('FOLLOW_ME_ENGLISH_HOME', 'E:\00_work\01_Orca\projects\跟我读英语', 'User')
+```
+
+新开的终端和会话会生效，Skill 定位目录时优先读它。路径换成你自己的项目位置即可，换机器或移动目录时记得同步修改。
+
 ## 未包含的能力
 
 按 v1 范围，暂不做：账号与多用户、云同步、发音录音与评分、学习进度统计、循环或整段朗读、语速调节、内容导出、自动 OCR。
