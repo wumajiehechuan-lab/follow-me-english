@@ -172,3 +172,8 @@ curl.exe -X POST http://127.0.0.1:8000/api/pages -H "Content-Type: application/j
 ## 未包含的能力
 
 按 v1 范围，暂不做：账号与多用户、云同步、发音录音与评分、学习进度统计、循环或整段朗读、语速调节、内容导出、自动 OCR。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 wumajiehechuan-lab
+
