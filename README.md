@@ -1,0 +1,174 @@
+# 跟我读英语
+
+给孩子用的英语点读工具：把课本、讲义里的单词、短语和句子整理成可以点读的页面，点一下喇叭就用浏览器自带的语音朗读，不用再一个个查发音。
+
+电脑上跑一个本地服务，平板连同一个 Wi-Fi 就能打开，页面数据全部存在本地，不联网、不上传。
+
+![界面截图](docs/screenshot.png)
+
+## 功能
+
+- **点读**：单词、短语、句子各自独立朗读，点一次读一次；优先选择美式英语语音
+- **音标与翻译**：单词带美式音标，句子带中文翻译，输入里原有的翻译原样保留
+- **保留原结构**：按输入的章节、段落分组，不打乱顺序
+- **导航管理**：搜索标题与内容、收藏筛选、两级文件夹、拖动排序、重命名、移动、删除
+- **本地持久化**：朗读页、文件夹、排序、收藏都写在本机 JSON 文件里，关掉浏览器不丢
+- **自动出现**：服务运行期间新生成的朗读页，刷新页面即可在导航栏看到
+- **平板可用**：局域网地址访问，鼠标和触摸都能拖动排序
+
+## 快速开始
+
+需要 Python 3.10+ 和 [uv](https://docs.astral.sh/uv/)。
+
+```powershell
+# 1. 创建虚拟环境
+uv venv .venv
+
+# 2. 安装依赖
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+
+# 3. 启动服务
+.venv\Scripts\python.exe scripts\start_server.py
+```
+
+启动后终端会打印访问地址：
+
+```text
+启动成功
+本机访问：http://127.0.0.1:8000
+局域网访问：http://192.168.31.139:8000
+按 Ctrl+C 停止服务。
+```
+
+- 电脑上打开「本机访问」地址即可使用
+- 平板连同一 Wi-Fi，打开「局域网访问」地址
+- 默认端口 `8000`，被占用时会自动顺延到下一个可用端口，以终端输出为准
+- 平板打不开时，先确认 Windows 防火墙放行了该端口（首次运行时在弹出的提示里允许「专用网络」即可）
+
+## 生成朗读页
+
+朗读页由 Agent 投喂图片、PDF、Word 后自动生成，也可以手动写。
+
+### 让 Agent 来做
+
+项目内的 Skill 在 `skills/跟我读英语/SKILL.md`。在支持 Skill 的 Agent 里说「启动跟我读英语」，或直接投喂图片/PDF/Word 并说明要生成朗读页，Agent 会按流程检查服务、整理内容并写入数据目录。
+
+### 用脚本写入
+
+先把内容整理成 JSON：
+
+```json
+{
+  "title": "Unit 2 重点词汇与短语",
+  "source_files": ["1.png", "2.jpg"],
+  "sections": [
+    {
+      "title": "Developing ideas · 重点词汇",
+      "items": [
+        { "type": "word", "text": "hold", "phonetic": "/hoʊld/", "translation": "握住，抓住；抱住" }
+      ]
+    },
+    {
+      "title": "Developing ideas · 重点短语",
+      "items": [
+        { "type": "phrase", "text": "hold up", "translation": "举起" }
+      ]
+    },
+    {
+      "title": "重点句型",
+      "items": [
+        { "type": "sentence", "text": "Emma shakes her head and stops writing.", "translation": "埃玛摇摇头，并停止写作。" }
+      ]
+    }
+  ]
+}
+```
+
+再写入数据目录：
+
+```powershell
+.venv\Scripts\python.exe scripts\add_page.py page.json
+```
+
+字段约定：
+
+| 字段 | 说明 |
+| --- | --- |
+| `type` | 只能是 `word`、`phrase`、`sentence` |
+| `text` | 英文原文，必填 |
+| `phonetic` | 美式音标，单词必填，短语和句子可省略 |
+| `translation` | 中文翻译，缺省时页面只显示英文 |
+| `id` / `created_at` / `folder_id` / `favorite` | 由服务端生成，不需要写 |
+
+每次写入都会新建一页，即使内容完全相同也不会覆盖历史页面。
+
+### 走接口写入
+
+服务运行时也可以直接调接口：
+
+```powershell
+curl.exe -X POST http://127.0.0.1:8000/api/pages -H "Content-Type: application/json" --data-binary "@page.json"
+```
+
+## 接口一览
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/health` | 健康检查，返回朗读页数量 |
+| GET | `/api/state` | 导航栏数据：文件夹列表 + 朗读页元数据 |
+| GET | `/api/search?q=` | 在标题、分组标题、原文、音标、翻译中搜索 |
+| POST | `/api/pages` | 新建朗读页 |
+| GET | `/api/pages/{id}` | 读取朗读页完整内容 |
+| PATCH | `/api/pages/{id}` | 改名称、所属文件夹、收藏状态 |
+| DELETE | `/api/pages/{id}` | 删除朗读页 |
+| POST | `/api/pages/order` | 保存导航栏排序 |
+| POST | `/api/folders` | 新建文件夹（最多两级） |
+| PATCH | `/api/folders/{id}` | 重命名或调整层级 |
+| DELETE | `/api/folders/{id}` | 删除文件夹，内容上移到上一层 |
+
+接口文档：服务运行时访问 `http://127.0.0.1:8000/docs`。
+
+## 目录结构
+
+```text
+跟我读英语/
+├── app.py                       # FastAPI 应用与接口
+├── requirements.txt
+├── modules/
+│   └── store.py                 # JSON 持久化层（原子写入）
+├── utils/
+│   └── network.py               # 局域网地址、端口可用性检查
+├── scripts/
+│   ├── start_server.py          # 启动服务并打印访问地址
+│   └── add_page.py              # 写入朗读页
+├── static/
+│   ├── index.html
+│   ├── styles.css
+│   └── app.js                   # 导航树、朗读、拖拽、对话框
+├── skills/
+│   └── 跟我读英语/SKILL.md       # 给 Agent 的启动与生成流程说明
+├── data/
+│   ├── folders.json             # 文件夹
+│   ├── navigation.json          # 朗读页排序
+│   └── reading_pages/           # 每个朗读页一个 JSON
+└── docs/
+    └── screenshot.png
+```
+
+## 常见问题
+
+**点了喇叭没有声音？**
+语音由浏览器和系统提供，不同设备音色不同。若设备上没有安装英语语音，页面会提示「这个设备上没有可用的英语语音」，此时换用 Chrome / Edge，或在系统里安装英语语音包。
+
+**平板上打不开局域网地址？**
+确认电脑和平板在同一 Wi-Fi、地址端口没写错、Windows 防火墙放行了 Python 的专用网络访问。
+
+**改错了内容怎么办？**
+朗读页内容直接存在 `data/reading_pages/*.json`，用编辑器改完刷新浏览器即可，不需要重启服务。名称、所属文件夹、收藏、排序可以在页面上直接改。
+
+**数据会被上传吗？**
+不会。服务只监听局域网，数据全部在 `data/` 目录里，可以拷到别的电脑继续用。
+
+## 未包含的能力
+
+按 v1 范围，暂不做：账号与多用户、云同步、发音录音与评分、学习进度统计、循环或整段朗读、语速调节、内容导出、自动 OCR。
