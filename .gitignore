@@ -35,3 +35,6 @@ logs/
 # 项目文档与工具产物
 跟我读英语-PRD-v1.md
 .trae-html-share-packages/
+
+# Skill 打包产物
+skills/*.zip
