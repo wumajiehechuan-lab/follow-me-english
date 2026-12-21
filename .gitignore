@@ -15,6 +15,9 @@ dist/
 build/
 *.egg-info/
 
+# 外置 HOME 运行副本（HOME 指向仓库根时生成）
+/app/
+
 # Python 运行时产物
 __pycache__/
 *.py[cod]

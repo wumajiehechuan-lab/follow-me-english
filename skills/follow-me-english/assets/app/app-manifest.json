@@ -1,0 +1,21 @@
+{
+  "name": "follow-me-english",
+  "version": "1.1.0",
+  "min_python": "3.10",
+  "entry": "scripts/start_server.py",
+  "requirements": "requirements.txt",
+  "files": {
+    "LICENSE": "342db17d49d475b67aac31107c07317f2bc5b520e14f5399d94e4767846603c8",
+    "app.py": "30175eb462f15bae0f2ca145232e575611a6225a16fdc46b8d92474edd845acb",
+    "modules/__init__.py": "ae66f0caafbc260f45395e23e267a903eb086849ec18ed4efe53be4e95d1e5a4",
+    "modules/store.py": "879cab7da89b7b26b671bc5138b915430a98bae8c9118ed64de1288f6748a1b4",
+    "requirements.txt": "6c843b6682a0a51dd3b4ec3dda593b53d13ea62b43b1c795923bec6f62574c66",
+    "scripts/add_page.py": "769c1e89d8c02d07ee9766fbcb7f9fbcc715236af1181bdc057f1ade45f1f694",
+    "scripts/start_server.py": "b2851ea60108b6c846e7505a1c47c74511847c5b1f0e6fe2e912055b5c744577",
+    "static/app.js": "f383642a51d4f68b944d2710f7be24e59dcfc5e90cadd1ca881998af3150ad86",
+    "static/index.html": "4a9e3d15ad13a0a8a07cd5261afa4de49554e99bafc8488123b73101b48c9a45",
+    "static/styles.css": "b01588b17c1828443df4ef63af7e9ead2415d44fb9fe5d9b7f8d75c7c4827267",
+    "utils/__init__.py": "ddf38c9d523bea9d343eb86eace9493211e3626fc00a700f7fa52a99c7f45f5f",
+    "utils/network.py": "e7a7f6a261e8543593192d592abb78bd3b44dd3a1800361bf5c40e1e2f5de819"
+  }
+}

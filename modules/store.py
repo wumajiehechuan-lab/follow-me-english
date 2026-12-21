@@ -1,5 +1,10 @@
 """朗读页、文件夹与导航顺序的本地 JSON 持久化。
 
+数据目录解析顺序：
+    1. 显式传入的 data_dir 参数
+    2. 环境变量 FOLLOW_ME_ENGLISH_HOME 下的 data/
+    3. 源码旁的 data/（仓库直接运行时的默认位置）
+
 数据目录结构：
     data/
     ├── folders.json          # 文件夹列表
@@ -33,11 +38,21 @@ def now_iso() -> str:
     return datetime.now(TZ).isoformat(timespec="seconds")
 
 
+def resolve_data_dir(data_dir: Path | None = None) -> Path:
+    """解析数据目录：显式参数 > FOLLOW_ME_ENGLISH_HOME/data > 源码旁 data/。"""
+    if data_dir is not None:
+        return Path(data_dir)
+    home = os.environ.get("FOLLOW_ME_ENGLISH_HOME", "").strip()
+    if home:
+        return Path(home).expanduser().resolve() / "data"
+    return Path(__file__).resolve().parent.parent / "data"
+
+
 class DataStore:
     """朗读页数据的读写入口，进程内通过可重入锁保证串行写入。"""
 
     def __init__(self, data_dir: Path | None = None) -> None:
-        self.data_dir = Path(data_dir) if data_dir else Path(__file__).resolve().parent.parent / "data"
+        self.data_dir = resolve_data_dir(data_dir)
         self.pages_dir = self.data_dir / "reading_pages"
         self.folders_file = self.data_dir / "folders.json"
         self.nav_file = self.data_dir / "navigation.json"

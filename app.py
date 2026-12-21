@@ -91,9 +91,14 @@ def index() -> FileResponse:
 
 @app.get("/api/health")
 def api_health() -> dict[str, Any]:
-    """服务健康检查。"""
+    """服务健康检查，返回数据目录用于区分不同 HOME 的实例。"""
     state = store.get_state()
-    return {"status": "ok", "version": "1.0.0", "page_count": state["page_count"]}
+    return {
+        "status": "ok",
+        "version": "1.0.0",
+        "page_count": state["page_count"],
+        "data_dir": str(store.data_dir),
+    }
 
 
 @app.get("/api/state")

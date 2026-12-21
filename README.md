@@ -55,9 +55,9 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 
 ### 让 Agent 来做
 
-项目内的 Skill 在 `skills/跟我读英语/SKILL.md`。在支持 Skill 的 Agent 里说「启动跟我读英语」，或直接投喂图片/PDF/Word 并说明要生成朗读页，Agent 会按流程检查服务、整理内容并写入数据目录。
+项目内的 Skill 在 `skills/follow-me-english/SKILL.md`。应用源码已内置在 Skill 的 `assets/app/` 中，不需要从 GitHub 拉取；在支持 Skill 的 Agent 里说「启动跟我读英语」，或直接投喂图片/PDF/Word 并说明要生成朗读页，Agent 会按流程准备运行副本、检查服务、整理内容并写入数据目录。
 
-项目目录不写死：Agent 按「环境变量 `FOLLOW_ME_ENGLISH_HOME` → 当前工作区 → 常见目录」的顺序定位，都没有时会先问你放在哪，不会自行在用户目录里新建副本。
+运行副本、虚拟环境与朗读页数据放在外置 HOME 目录（结构为 `app/`、`.venv/`、`data/`），与 Skill 目录分离，升级或重装 Skill 不会丢数据。Agent 按「环境变量 `FOLLOW_ME_ENGLISH_HOME` → 当前工作区已有 `data/` → 询问用户」的顺序确定 HOME，不会自行在用户目录里新建副本。
 
 ### 用脚本写入
 
@@ -146,19 +146,31 @@ curl.exe -X POST http://127.0.0.1:8000/api/pages -H "Content-Type: application/j
 │   └── network.py               # 局域网地址、端口可用性检查
 ├── scripts/
 │   ├── start_server.py          # 启动服务并打印访问地址
-│   └── add_page.py              # 写入朗读页
+│   ├── add_page.py              # 写入朗读页
+│   └── build_skill.py           # 同步 Skill 内置源码快照与 manifest、打包 zip
 ├── static/
 │   ├── index.html
 │   ├── styles.css
 │   └── app.js                   # 导航树、朗读、拖拽、对话框
 ├── skills/
-│   └── 跟我读英语/SKILL.md       # 给 Agent 的启动与生成流程说明
+│   └── follow-me-english/
+│       ├── SKILL.md             # 给 Agent 的启动与生成流程说明
+│       └── assets/
+│           ├── icon.png
+│           └── app/             # 应用源码快照（由 build_skill.py 生成）
 ├── data/
 │   ├── folders.json             # 文件夹
 │   ├── navigation.json          # 朗读页排序
 │   └── reading_pages/           # 每个朗读页一个 JSON
 └── docs/
     └── screenshot.png
+```
+
+修改根目录源码后，运行下面的命令把源码同步到 Skill 快照、更新 `app-manifest.json` 并重建 `skills/follow-me-english.zip`；加 `--check` 只校验快照是否与源码一致：
+
+```powershell
+.venv\Scripts\python.exe scripts\build_skill.py
+.venv\Scripts\python.exe scripts\build_skill.py --check
 ```
 
 ## 常见问题
@@ -175,14 +187,14 @@ curl.exe -X POST http://127.0.0.1:8000/api/pages -H "Content-Type: application/j
 **数据会被上传吗？**
 不会。服务只监听局域网，数据全部在 `data/` 目录里，可以拷到别的电脑继续用。
 
-**Agent 每次都问「项目放在哪个目录」？**
-设一次环境变量把项目位置固定下来：
+**Agent 每次都问「数据放在哪个目录」？**
+设一次环境变量把外置 HOME 固定下来：
 
 ```powershell
 [Environment]::SetEnvironmentVariable('FOLLOW_ME_ENGLISH_HOME', 'E:\00_work\01_Orca\projects\跟我读英语', 'User')
 ```
 
-新开的终端和会话会生效，Skill 定位目录时优先读它。路径换成你自己的项目位置即可，换机器或移动目录时记得同步修改。
+新开的终端和会话会生效，Skill 定位 HOME 时优先读它。HOME 下会包含 `app/`（运行副本）、`.venv/` 和 `data/`；路径换成你自己的目录即可，换机器或移动目录时记得同步修改。
 
 ## 未包含的能力
 
